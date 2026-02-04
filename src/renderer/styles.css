@@ -76,9 +76,114 @@ html, body {
   background: #2a2a4a;
 }
 
+/* Voice state indicator strip */
+#voice-state-strip {
+  height: 3px;
+  width: 100%;
+  transition: background 0.3s, opacity 0.3s;
+}
+
+#voice-state-strip.hidden {
+  display: none;
+}
+
+#voice-state-strip.state-idle {
+  background: #6bcb77;
+}
+
+#voice-state-strip.state-listening {
+  background: #ff6b6b;
+  animation: voice-wave 1s ease-in-out infinite;
+}
+
+#voice-state-strip.state-processing {
+  background: #ffd93d;
+  animation: voice-slide 1.2s linear infinite;
+}
+
+#voice-state-strip.state-speaking {
+  background: #4d96ff;
+  animation: voice-pulse 1.5s ease-in-out infinite;
+}
+
+@keyframes voice-wave {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.4; }
+}
+
+@keyframes voice-slide {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+@keyframes voice-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Voice mic button states */
+#btn-voice.voice-off {
+  color: #8888aa;
+}
+
+#btn-voice.voice-idle {
+  color: #6bcb77;
+}
+
+#btn-voice.voice-listening {
+  color: #ff6b6b;
+  animation: mic-pulse 1s ease-in-out infinite;
+}
+
+#btn-voice.voice-processing {
+  color: #ffd93d;
+}
+
+#btn-voice.voice-speaking {
+  color: #4d96ff;
+}
+
+@keyframes mic-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+/* Voice transcript overlay */
+#voice-transcript {
+  position: fixed;
+  bottom: 8px;
+  left: 12px;
+  right: 12px;
+  padding: 6px 10px;
+  background: rgba(26, 26, 46, 0.85);
+  border: 1px solid #2a2a4a;
+  border-radius: 4px;
+  color: #c4a36e;
+  font-size: 11px;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  opacity: 0;
+  transform: translateY(8px);
+  transition: opacity 0.3s, transform 0.3s;
+  pointer-events: none;
+  z-index: 100;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+#voice-transcript.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
 #terminal-container {
   height: calc(100% - 32px);
   padding: 4px;
+}
+
+/* Adjust terminal height when voice strip is visible */
+#voice-state-strip:not(.hidden) + #terminal-container {
+  height: calc(100% - 35px);
 }
 
 /* xterm overrides */

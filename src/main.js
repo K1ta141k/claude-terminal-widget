@@ -1,10 +1,33 @@
-const { app, BrowserWindow, screen, ipcMain, globalShortcut } = require('electron');
+const { app, BrowserWindow, screen, ipcMain, globalShortcut, session } = require('electron');
 const path = require('path');
+const fs = require('fs');
 const pty = require('node-pty');
+const VoiceService = require('./voice/voice-service');
+
+// Load .env file from project root
+const envPath = path.join(__dirname, '..', '.env');
+try {
+  const envContents = fs.readFileSync(envPath, 'utf-8');
+  for (const line of envContents.split('\n')) {
+    const trimmed = line.trim();
+    if (!trimmed || trimmed.startsWith('#')) continue;
+    const eqIdx = trimmed.indexOf('=');
+    if (eqIdx > 0) {
+      const key = trimmed.slice(0, eqIdx).trim();
+      const value = trimmed.slice(eqIdx + 1).trim();
+      if (!process.env[key]) {
+        process.env[key] = value;
+      }
+    }
+  }
+} catch {
+  // .env file not found or unreadable - rely on existing env vars
+}
 
 let mainWindow = null;
 let ptyProcess = null;
 let isPinned = false;
+let voiceService = null;
 
 const DEFAULT_WIDTH = 600;
 const DEFAULT_HEIGHT = 420;
@@ -48,6 +71,28 @@ function createWindow() {
   });
 
   mainWindow.loadFile(path.join(__dirname, 'renderer', 'index.html'));
+
+  // Auto-approve common permissions
+  session.defaultSession.setPermissionRequestHandler((webContents, permission, callback) => {
+    const allowed = [
+      'media',
+      'mediaKeySystem',
+      'geolocation',
+      'notifications',
+      'fullscreen',
+      'pointerLock',
+      'clipboard-read',
+      'clipboard-sanitized-write',
+      'accessibility-events',
+      'storage-access',
+      'local-fonts',
+      'idle-detection',
+      'screen-wake-lock',
+      'display-capture',
+      'window-management',
+    ];
+    callback(allowed.includes(permission));
+  });
 
   // Re-anchor to bottom-right on resize
   mainWindow.on('resize', () => {
@@ -134,12 +179,22 @@ app.whenReady().then(() => {
   spawnPty();
   setupIpc();
 
+  // Initialize voice service
+  voiceService = new VoiceService(mainWindow, ptyProcess);
+  voiceService.registerIpcHandlers();
+
   // Global hotkey to toggle always-on-top
   globalShortcut.register('Ctrl+Shift+F12', () => {
     if (!mainWindow) return;
     isPinned = !isPinned;
     mainWindow.setAlwaysOnTop(isPinned);
     mainWindow.webContents.send('window:pin-changed', isPinned);
+  });
+
+  // Global hotkey to toggle voice mode
+  globalShortcut.register('Ctrl+Shift+V', () => {
+    if (!mainWindow) return;
+    mainWindow.webContents.send('voice:toggle-shortcut');
   });
 
   // Re-snap on display changes (resolution change, monitor added/removed)
@@ -150,6 +205,10 @@ app.whenReady().then(() => {
 
 app.on('window-all-closed', () => {
   globalShortcut.unregisterAll();
+  if (voiceService) {
+    voiceService.destroy();
+    voiceService = null;
+  }
   if (ptyProcess) {
     ptyProcess.kill();
     ptyProcess = null;

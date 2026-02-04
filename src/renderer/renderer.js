@@ -60,9 +60,22 @@ try {
 
   fitAddon.fit();
 
+  // Initialize voice controller
+  let voiceController = null;
+  try {
+    voiceController = new VoiceController(window.electronAPI, terminal);
+    voiceController.init();
+  } catch (e) {
+    console.warn('Voice controller init failed:', e.message);
+  }
+
   // Pipe data between terminal and PTY
   window.electronAPI.onData((data) => {
     terminal.write(data);
+    // Feed terminal output to voice interceptor
+    if (voiceController) {
+      voiceController.feedTerminalData(data);
+    }
   });
 
   terminal.onData((data) => {
@@ -103,6 +116,25 @@ try {
     const btn = document.getElementById('btn-pin');
     btn.classList.toggle('active', pinned);
     btn.title = pinned ? 'Unpin (Ctrl+Shift+F12)' : 'Pin on top (Ctrl+Shift+F12)';
+  });
+
+  // Listen for voice toggle shortcut from main process (global Ctrl+Shift+V)
+  if (window.electronAPI.voice) {
+    window.electronAPI.voice.onToggleShortcut(() => {
+      if (voiceController) {
+        voiceController.toggle();
+      }
+    });
+  }
+
+  // Also handle Ctrl+Shift+V locally when window is focused
+  document.addEventListener('keydown', (e) => {
+    if (e.ctrlKey && e.shiftKey && e.key === 'V') {
+      e.preventDefault();
+      if (voiceController) {
+        voiceController.toggle();
+      }
+    }
   });
 
   // Focus terminal on load

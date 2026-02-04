@@ -10,15 +10,16 @@
     "rebuild-pty": "node scripts/patch-node-pty.js && npx @electron/rebuild --arch=x64"
   },
   "dependencies": {
-    "node-pty": "^1.1.0",
-    "@xterm/xterm": "^5.5.0",
     "@xterm/addon-fit": "^0.10.0",
-    "@xterm/addon-webgl": "^0.18.0"
+    "@xterm/addon-webgl": "^0.18.0",
+    "@xterm/xterm": "^5.5.0",
+    "node-pty": "^1.1.0",
+    "ws": "^8.19.0"
   },
   "devDependencies": {
-    "electron": "~39.0.0",
     "@electron-forge/cli": "^7.6.0",
     "@electron-forge/maker-squirrel": "^7.6.0",
-    "@electron-forge/plugin-auto-unpack-natives": "^7.6.0"
+    "@electron-forge/plugin-auto-unpack-natives": "^7.6.0",
+    "electron": "~39.0.0"
   }
 }

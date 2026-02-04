@@ -14,6 +14,13 @@
       <span id="title">Claude Terminal</span>
     </div>
     <div id="toolbar-buttons">
+      <button id="btn-voice" class="voice-off" title="Enable voice (Ctrl+Shift+V)">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3Z"></path>
+          <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+          <line x1="12" y1="19" x2="12" y2="22"></line>
+        </svg>
+      </button>
       <button id="btn-pin" title="Toggle always-on-top (Ctrl+Shift+F12)">
         <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="17" x2="12" y2="22"></line>
@@ -33,10 +40,19 @@
       </button>
     </div>
   </div>
+  <div id="voice-state-strip" class="hidden"></div>
   <div id="terminal-container"></div>
+  <div id="voice-transcript"></div>
   <script src="../../node_modules/@xterm/xterm/lib/xterm.js"></script>
   <script src="../../node_modules/@xterm/addon-fit/lib/addon-fit.js"></script>
   <script src="../../node_modules/@xterm/addon-webgl/lib/addon-webgl.js"></script>
+  <script src="voice/ansi-stripper.js"></script>
+  <script src="voice/claude-output-parser.js"></script>
+  <script src="voice/mic-capture.js"></script>
+  <script src="voice/audio-playback.js"></script>
+  <script src="voice/output-interceptor.js"></script>
+  <script src="voice/voice-indicators.js"></script>
+  <script src="voice/voice-controller.js"></script>
   <script src="renderer.js"></script>
 </body>
 </html>

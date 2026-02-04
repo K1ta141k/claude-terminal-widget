@@ -9,4 +9,20 @@ contextBridge.exposeInMainWorld('electronAPI', {
   close: () => ipcRenderer.send('window:close'),
   togglePin: () => ipcRenderer.send('window:toggle-pin'),
   onPinChanged: (callback) => ipcRenderer.on('window:pin-changed', (_event, pinned) => callback(pinned)),
+
+  // Voice conversation IPC
+  voice: {
+    toggle: (enabled) => ipcRenderer.send('voice:toggle', { enabled }),
+    sendAudioChunk: (audioData) => ipcRenderer.send('voice:audio-chunk', audioData),
+    sendTtsText: (text, isFinal) => ipcRenderer.send('voice:tts-text', { text, isFinal }),
+    interrupt: () => ipcRenderer.send('voice:interrupt'),
+    updateConfig: (config) => ipcRenderer.send('voice:config-update', config),
+    getConfig: () => ipcRenderer.invoke('voice:get-config'),
+    onState: (callback) => ipcRenderer.on('voice:state', (_event, data) => callback(data)),
+    onTranscript: (callback) => ipcRenderer.on('voice:transcript', (_event, data) => callback(data)),
+    onAudioPlayback: (callback) => ipcRenderer.on('voice:audio-playback', (_event, data) => callback(data)),
+    onAudioFlush: (callback) => ipcRenderer.on('voice:audio-flush', () => callback()),
+    onError: (callback) => ipcRenderer.on('voice:error', (_event, data) => callback(data)),
+    onToggleShortcut: (callback) => ipcRenderer.on('voice:toggle-shortcut', () => callback()),
+  },
 });
